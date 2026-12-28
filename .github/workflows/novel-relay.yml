@@ -1,0 +1,34 @@
+name: Novel Relay Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_episode:
+        description: "Starting Episode (e.g. EP01)"
+        required: true
+        default: "EP01"
+      count:
+        description: "How many episodes to run in this job"
+        required: true
+        default: "1"
+      premise:
+        description: "Series premise for outline generation"
+        required: true
+        default: "Write your series premise here."
+
+jobs:
+  run-relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests google-api-python-client google-auth
+      - env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          START_EPISODE: ${{ github.event.inputs.start_episode || 'EP01' }}
+          EP_COUNT: ${{ github.event.inputs.count || '1' }}
+          SERIES_PREMISE: ${{ github.event.inputs.premise || 'Write your series premise here.' }}
+        run: python relay.py
